@@ -1,0 +1,38 @@
+name: Buscar frutinovelas virales
+
+on:
+  schedule:
+    # Todos los días a las 7:00 a. m. de El Salvador (13:00 UTC)
+    - cron: "0 13 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: buscar
+  cancel-in-progress: false
+
+jobs:
+  buscar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Buscar en TikTok con Apify
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+        run: node scripts/buscar.mjs
+
+      - name: Guardar resultados
+        run: |
+          git config user.name "buscador-frutinovelas"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/historial.json
+          git diff --cached --quiet || git commit -m "Búsqueda del $(TZ=America/El_Salvador date '+%Y-%m-%d %H:%M')"
+          git push

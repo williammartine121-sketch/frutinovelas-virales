@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frutinovelas virales</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff7ef,#1b0f24);--card:light-dark(#ffffff,#2a1838);--ink:light-dark(#241430,#fff5ec);--mute:light-dark(#6d5a78,#c9b6d6);--line:light-dark(#f0dccb,#43295a);--acc:#ff4d6d;--sun:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Fredoka,Inter,sans-serif;line-height:1.05;margin:0}
+a:focus-visible,button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:linear-gradient(135deg,#ff4d6d,#ff8a3d 55%,#ffd23f);color:#241430;padding:24px 16px 20px}
+header .in{max-width:1100px;margin:auto}
+header h1{font-size:clamp(32px,7vw,52px)}
+header p{margin:6px 0 0;font-weight:600}
+.dias{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:16px 0 4px}
+.dia{flex:none;scroll-snap-align:start;border:0;border-radius:14px;padding:8px 14px;min-height:48px;background:rgba(36,20,48,.14);color:#241430;font:600 14px/1.25 Inter,sans-serif;text-align:left;cursor:pointer}
+.dia b{display:block;font-size:15px}
+.dia[aria-pressed=true]{background:#241430;color:#fff}
+</style>
+<header><div class="in">
+  <h1>Frutinovelas virales</h1>
+  <p>Se busca sola en TikTok todos los días a las 7:00 a. m. Toca un día para ver lo que se encontró.</p>
+  <div class="dias" id="dias"></div>
+</div></header>
+
+<style>
+main{max-width:1100px;margin:auto;padding:18px 16px 40px}
+.cab{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;margin:18px 0 12px}
+.cab h2{font-size:clamp(24px,5vw,32px)}
+.cab span{color:var(--mute);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,165px),1fr));gap:14px}
+.v{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.th{position:relative;aspect-ratio:9/16;background:linear-gradient(160deg,#ff8a3d,#ff4d6d);display:block}
+.th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.th .ph{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:700 15px Fredoka,sans-serif;padding:12px;text-align:center}
+.rk{position:absolute;left:8px;top:8px;background:#241430;color:#fff;font-weight:700;border-radius:999px;padding:2px 10px;font-size:13px}
+.nv{position:absolute;right:8px;top:8px;background:var(--sun);color:#241430;font-weight:700;border-radius:999px;padding:2px 9px;font-size:12px}
+.vs{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.75);color:#fff;font-weight:700;padding:4px 10px;border-radius:999px;font-size:15px}
+.m{padding:10px 11px 12px;display:flex;flex-direction:column;gap:5px;flex:1}
+.au{font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tx{font-size:13px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nu{font-size:13px;color:var(--mute)}
+.bt{display:flex;gap:6px;margin-top:auto;padding-top:4px}
+.bt a,.bt button{flex:1;min-height:44px;display:grid;place-items:center;border-radius:10px;font:600 14px Inter,sans-serif;text-decoration:none;border:0;cursor:pointer}
+.bt a{background:var(--acc);color:#fff}
+.bt button{background:var(--line);color:var(--ink)}
+.vacio{color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:22px;text-align:center}
+</style>
+<main id="main"><p class="vacio">Cargando búsquedas…</p></main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>{n=+n||0;return n>=1e6?(n/1e6).toFixed(n>=1e7?0:1).replace('.0','')+' M':n>=1e3?Math.round(n/1e3)+' mil':String(n)};
+const tz={timeZone:'America/El_Salvador'};
+const diaTxt=iso=>new Date(iso).toLocaleDateString('es',{...tz,weekday:'short',day:'numeric',month:'short'});
+const horaTxt=iso=>new Date(iso).toLocaleTimeString('es',{...tz,hour:'numeric',minute:'2-digit'});
+const hace=(iso,ref)=>{if(!iso)return'';const d=Math.floor((Date.parse(ref)-Date.parse(iso))/864e5);return d<=0?'hoy':d===1?'hace 1 día':d<31?`hace ${d} días`:`hace ${Math.round(d/30)} meses`};
+let hist=[],sel=0;
+
+function tarjeta(v,i,ref){
+  const url=String(v.url||'').startsWith('https://')?v.url:'#';
+  const img=String(v.portada||'').startsWith('https://')?`<img src="${esc(v.portada)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-u="${esc(url)}">`:'';
+  return `<article class="v">
+    <a class="th" href="${esc(url)}" target="_blank" rel="noopener"><span class="ph">Toca para ver</span>${img}
+      <span class="rk">#${i+1}</span>${v.primeraVez?'<span class="nv">Nuevo</span>':''}
+      <span class="vs">${esc(fmt(v.vistas))} vistas</span></a>
+    <div class="m">
+      <div class="au">@${esc(v.autor||'desconocido')}</div>
+      <div class="tx">${esc(v.texto)}</div>
+      <div class="nu">${esc(fmt(v.likes))} likes${v.subido?' · subido '+esc(hace(v.subido,ref)):''}</div>
+      <div class="bt"><a href="${esc(url)}" target="_blank" rel="noopener">Ver</a><button data-c="${esc(url)}">Copiar link</button></div>
+    </div></article>`;
+}
+function seccion(titulo,nota,arr,ref){
+  return `<div class="cab"><h2>${titulo}</h2><span>${nota}</span></div>`+
+    (arr.length?`<div class="grid">${arr.map((v,i)=>tarjeta(v,i,ref)).join('')}</div>`:`<p class="vacio">Ese día no apareció ninguno.</p>`);
+}
+function pintar(){
+  $('dias').innerHTML=hist.map((d,i)=>`<button class="dia" data-i="${i}" aria-pressed="${i===sel}"><b>${esc(diaTxt(d.fecha))}</b>${esc(horaTxt(d.fecha))} · ${(d.nuevos||[]).length+(d.viejos||[]).length} videos</button>`).join('');
+  const d=hist[sel];
+  $('main').innerHTML=
+    seccion('Nuevos de esta semana',`Subidos en los últimos 7 días · búsqueda del ${esc(diaTxt(d.fecha))}, ${esc(horaTxt(d.fecha))}`,d.nuevos||[],d.fecha)+
+    seccion('Más viejos pero virales ahora','Videos antiguos que siguen saliendo como populares',d.viejos||[],d.fecha);
+  for(const im of document.querySelectorAll('.th img'))im.addEventListener('error',()=>arreglar(im),{once:true});
+}
+async function arreglar(im){
+  try{
+    const r=await fetch('https://www.tiktok.com/oembed?url='+encodeURIComponent(im.dataset.u));
+    const j=await r.json();
+    if(String(j.thumbnail_url||'').startsWith('https://')){im.src=j.thumbnail_url;return}
+  }catch(e){}
+  im.remove();
+}
+document.addEventListener('click',async e=>{
+  const d=e.target.closest('.dia');
+  if(d){sel=+d.dataset.i;pintar();window.scrollTo({top:0});return}
+  const b=e.target.closest('button[data-c]');
+  if(b){try{await navigator.clipboard.writeText(b.dataset.c);b.textContent='Copiado'}catch(err){b.textContent='No se pudo'}setTimeout(()=>b.textContent='Copiar link',1500)}
+});
+async function cargar(){
+  const fuentes=[];
+  const [dueno]=location.hostname.split('.');const repo=location.pathname.split('/').filter(Boolean)[0];
+  if(location.hostname.endsWith('github.io')&&repo)fuentes.push(`https://raw.githubusercontent.com/${dueno}/${repo}/main/data/historial.json?t=${Date.now()}`);
+  fuentes.push('data/historial.json?t='+Date.now());
+  for(const f of fuentes){
+    try{const r=await fetch(f,{cache:'no-store'});if(r.ok){hist=await r.json();break}}catch(e){}
+  }
+  if(!Array.isArray(hist)||!hist.length){$('main').innerHTML='<p class="vacio">Todavía no hay búsquedas guardadas. La primera aparece aquí en cuanto corra la búsqueda automática.</p>';return}
+  pintar();
+}
+cargar();
+}
+</script>
+</body>
+</html>

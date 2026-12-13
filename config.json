@@ -1,0 +1,11 @@
+{
+  "busquedas": ["frutinovelas", "frutinovela"],
+  "hashtags": ["frutinovelas", "frutinovela"],
+  "videosPorBusqueda": 20,
+  "videosPorHashtag": 20,
+  "diasParaSerNuevo": 7,
+  "minimoVistasViejos": 200000,
+  "maximoNuevos": 30,
+  "maximoViejos": 20,
+  "diasGuardados": 30
+}
