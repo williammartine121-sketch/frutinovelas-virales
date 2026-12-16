@@ -2,8 +2,11 @@ name: Buscar frutinovelas virales
 
 on:
   schedule:
-    # Todos los días a las 7:00 a. m. de El Salvador (13:00 UTC)
-    - cron: "0 13 * * *"
+    # GitHub a veces retrasa o se salta horarios, así que hay 3 intentos por la mañana
+    # (hora de El Salvador: 6:23, 8:53 y 11:37). Si ya se buscó ese día, los demás no gastan nada.
+    - cron: "23 12 * * *"
+    - cron: "53 14 * * *"
+    - cron: "37 17 * * *"
   workflow_dispatch: {}
 
 permissions:

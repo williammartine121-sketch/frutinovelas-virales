@@ -35,6 +35,17 @@ async function correr(input) {
   return api(`/datasets/${run.defaultDatasetId}/items?clean=true&limit=1000`);
 }
 
+// Si es un intento automático y hoy ya se buscó, no se vuelve a buscar (no gasta crédito)
+{
+  const diaSV = iso => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'America/El_Salvador' });
+  let previo = [];
+  try { previo = JSON.parse(fs.readFileSync('data/historial.json', 'utf8')); } catch {}
+  if (process.env.GITHUB_EVENT_NAME === 'schedule' && previo[0] && diaSV(previo[0].fecha) === diaSV(Date.now())) {
+    console.log('Hoy ya se hizo la búsqueda; este intento no hace nada.');
+    process.exit(0);
+  }
+}
+
 // 1) Videos recientes: búsqueda por palabra, solo de la última semana
 let recientes = [];
 if (cfg.busquedas?.length) {
